@@ -1,0 +1,82 @@
+<?php
+session_start();
+include 'koneksi.php';
+
+if(!isset($_SESSION['id'])){
+    header("Location: login.php");
+    exit;
+}
+
+$user_id = $_SESSION['id'];
+
+$query = mysqli_query($conn,
+    "SELECT * FROM monitoring WHERE user_id='$user_id' ORDER BY id DESC");
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monitoring</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<?php include 'navbar.php'; ?>
+
+<div class="container mt-4">
+    <h2>Data Monitoring</h2>
+
+    <a href="tambah_monitoring.php" class="btn btn-primary mb-3">
+        Tambah Monitoring
+    </a>
+
+    <table class="table table-bordered table-striped">
+        <tr>
+            <th>No</th>
+            <th>Lokasi CCTV</th>
+            <th>Waktu</th>
+            <th>Jumlah Kendaraan</th>
+            <th>Status</th>
+            <th>Deskripsi</th>
+            <th>Foto</th>
+            <th>Aksi</th>
+        </tr>
+
+        <?php
+        $no = 1;
+        while($row = mysqli_fetch_assoc($query)){
+        ?>
+
+        <tr>
+            <td><?= $no++; ?></td>
+            <td><?= $row['lokasi_cctv']; ?></td>
+            <td><?= $row['waktu_monitoring']; ?></td>
+            <td><?= $row['jumlah_kendaraan']; ?></td>
+            <td><?= $row['status_kemacetan']; ?></td>
+            <td><?= $row['deskripsi']; ?></td>
+            <td>
+                <img src="uploads/<?= $row['foto_bukti']; ?>"
+                     width="120">
+            </td>
+            <td>
+                <a href="edit_monitoring.php?id=<?= $row['id']; ?>"
+                   class="btn btn-warning btn-sm">
+                   Edit
+                </a>
+
+                <a href="hapus_monitoring.php?id=<?= $row['id']; ?>"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Yakin hapus data?')">
+                   Hapus
+                </a>
+            </td>
+        </tr>
+
+        <?php } ?>
+    </table>
+</div>
+
+<?php include 'footer.php'; ?>
+
+</body>
+</html>
